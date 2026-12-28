@@ -5,7 +5,7 @@ const SECONDI = 30, SPICCHI = 24, LETTERE = ['A', 'B', 'C', 'D'];
 const TEMI = [['Geografia', '#2b8a4b'], ['Storia', '#a8482f'], ['Scienze', '#1f6fc4'], ['Sport', '#c85a00'], ['Attualità', '#c22a68'], ['Musica', '#6b46b5']];
 const COLORI = ['#d3263a', '#1f6fc4', '#2b8a4b', '#8a3fa8'];
 const EMOJI = ['🦊', '🐼', '🦁', '🐸', '🐙', '🦄', '🐝', '🐢', '🦉', '🐬', '🐧', '🐯', '🚀', '⚡', '🔥', '🌈', '🍕', '🍦', '⚽', '🎸', '👑', '💎', '🤖', '👻'];
-const NOMI = ['Volpi', 'Panda', 'Leoni', 'Rane'];
+const NOMI = ['Volpi', 'Panda', 'Leoni', 'Rane', 'Polpi', 'Unicorni', 'Api', 'Tartarughe', 'Gufi', 'Delfini', 'Pinguini', 'Tigri', 'Razzi', 'Fulmini', 'Fiamme', 'Arcobaleni', 'Pizze', 'Gelati', 'Palloni', 'Chitarre', 'Corone', 'Diamanti', 'Robot', 'Fantasmi']; // stesso ordine di EMOJI
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const rnd = n => Math.floor(Math.random() * n);
@@ -59,14 +59,17 @@ const suoni = {
 
 /* ---------- Stato ---------- */
 let S = null;            // partita in corso
-let B = { conta: 2, meta: 30, nomi: NOMI.slice(), emoji: ['🦊', '🐼', '🦁', '🐸'], apri: -1 };
+let B = { conta: 2, meta: 30, nomi: NOMI.slice(0, 4), emoji: ['🦊', '🐼', '🦁', '🐸'], apri: -1 };
 const vecchia = mem.get('squadre', null);
 if (vecchia && vecchia.nomi && vecchia.nomi.length === 4) { B = vecchia; B.apri = -1; }
+// Il nome segue il simbolo, ma un nome scritto dai giocatori resta com'è
+function accordaNome(i) { const n = B.nomi[i].trim(); if (!n || NOMI.indexOf(n) >= 0) B.nomi[i] = NOMI[EMOJI.indexOf(B.emoji[i])] || n; }
+[0, 1, 2, 3].forEach(accordaNome);
 let visto = mem.get('viste', {}); // id domanda -> ordine di uscita, per non ripetersi tra una partita e l'altra
 let inGioco = false;     // blocca i doppi tocchi durante le animazioni
 
 const BANCA = {};
-TEMI.forEach(t => { BANCA[t[0]] = window.DOMANDE[t[0]].map((liv, l) => liv.trim().split('\n').map(r => { const p = r.split('|'); return { id: t[0][0] + t[0][1] + (l + 1) + p[0], q: p[0], r: p.slice(1) }; })); });
+TEMI.forEach(t => { BANCA[t[0]] = window.DOMANDE[t[0]].map((liv, l) => liv.trim().split('\n').map(r => { const p = r.split('|'); return { id: t[0][0] + t[0][1] + (l + 1) + p[0], q: p[0], r: p.slice(1, 5), nota: p[5] || '' }; })); });
 
 const livello = () => S.tb ? 5 : Math.min(5, 1 + Math.floor((S.round - 1) / (S.meta / 5)));
 function pesca(tema) {
@@ -195,7 +198,7 @@ let D = null; // domanda aperta
 function domanda(tema) {
   const T = TEMI.filter(x => x[0] === tema)[0], t = S.teams[chi()], q = pesca(tema), op = mix(q.r); salva();
   palco('<div class="qu"><header><p><span class="chip" style="background:var(--ink)">' + t.emoji + ' ' + esc(t.nome) + '</span> &nbsp;' + tema + '</p><h2 id="q">' + esc(q.q) + '</h2></header><div class="time">' + CLESS + '<div class="big" id="sec" role="timer">' + SECONDI + '</div></div><div class="ans">' + op.map((o, i) => '<button data-r="' + i + '"><i>' + LETTERE[i] + '</i><span>' + esc(o) + '</span></button>').join('') + '</div><div class="res" id="res" aria-live="assertive"></div></div>', T[1]);
-  D = { op, giusta: q.r[0], fine: performance.now() + SECONDI * 1000, da: performance.now(), chiusa: false }; const io = D; let ult = SECONDI;
+  D = { op, giusta: q.r[0], nota: q.nota, fine: performance.now() + SECONDI * 1000, da: performance.now(), chiusa: false }; const io = D; let ult = SECONDI;
   fuoco('.ans button');
   (function f() {
     if (io.chiusa || D !== io) return; const r = Math.max(0, io.fine - performance.now()), u = r / (SECONDI * 1000), s = Math.ceil(r / 1000);
@@ -211,9 +214,9 @@ function risposta(i) {
   if (ok) suoni.giusto(); else suoni.sbagliato();
   $('filo').setAttribute('opacity', 0);
   const m = ok ? (S.tb ? 'Giusto! Restate in gara.' : 'Giusto! Avanti di una casella.') : (i < 0 ? 'Tempo scaduto!' : 'Sbagliato!') + (S.tb ? ' Squadra eliminata.' : ' Restate dove siete.');
-  $('res').innerHTML = '<span class="big">' + m + '</span><button class="btn alt" id="b-avanti" data-ok="' + (ok ? 1 : '') + '">Avanti</button>';
+  $('res').innerHTML = '<div><p class="big">' + m + '</p>' + (ok ? '' : '<p class="nota"><b>La risposta giusta era: ' + esc(D.giusta) + '.</b> ' + esc(D.nota) + '</p>') + '</div><button class="btn alt" id="b-avanti" data-ok="' + (ok ? 1 : '') + '">Avanti</button>';
   setTimeout(() => fuoco('#b-avanti'), 350);
-  const e = $('b-avanti'); if (e.scrollIntoView) e.scrollIntoView({ block: 'nearest' });
+  const e = $('res'); if (e.scrollIntoView) e.scrollIntoView({ block: 'nearest' });
 }
 async function dopo(ok) {
   if (inGioco) return; inGioco = true; D = null; const c = chi(), t = S.teams[c]; palco('');
@@ -234,11 +237,12 @@ async function dopo(ok) {
   if (ultima) { S.i = 0; S.round++; } else S.i++;
   salva(); mostra();
 }
+const conto = t => { const e = t.tot - t.ok; return t.ok + (t.ok === 1 ? ' risposta giusta e ' : ' risposte giuste e ') + (e === 0 ? 'nessun errore' : e === 1 ? '1 sbagliata' : e + ' sbagliate'); };
 function vince(i) {
   S.fine = true; salva(); suoni.vittoria(); const t = S.teams[i]; tabellone(); pannello(t.emoji + ' ' + esc(t.nome) + ' vince!', false);
   const cl = S.teams.map((x, j) => j).sort((a, b) => (b === i) - (a === i) || S.teams[b].pos - S.teams[a].pos);
   let c = ''; if (!calm) for (let k = 0; k < 36; k++) c += '<i class="conf" style="left:' + rnd(100) + '%;background:' + ['#d3263a', '#1f6fc4', '#2b8a4b', '#fff', '#8a3fa8'][k % 5] + ';animation-duration:' + (3 + Math.random() * 3) + 's;animation-delay:-' + Math.random() * 6 + 's"></i>';
-  palco('<div class="win">' + c + '<div class="cup">' + t.emoji + '</div><h2>' + esc(t.nome) + ' vince!</h2><ol>' + cl.map(j => '<li>' + S.teams[j].emoji + ' ' + esc(S.teams[j].nome) + ': casella ' + S.teams[j].pos + ', ' + S.teams[j].ok + ' risposte giuste su ' + S.teams[j].tot + '</li>').join('') + '</ol><div class="go"><button class="btn" id="b-riv">Rivincita</button><button class="btn alt" id="b-nuova">Cambia squadre</button></div></div>');
+  palco('<div class="win">' + c + '<div class="cup">' + t.emoji + '</div><h2>' + esc(t.nome) + ' vince!</h2><ol>' + cl.map(j => '<li>' + S.teams[j].emoji + ' ' + esc(S.teams[j].nome) + ': casella ' + S.teams[j].pos + ', ' + conto(S.teams[j]) + '</li>').join('') + '</ol><div class="go"><button class="btn" id="b-riv">Rivincita</button><button class="btn alt" id="b-nuova">Cambia squadre</button></div></div>');
   fuoco('#b-riv');
 }
 
@@ -248,7 +252,7 @@ function finestra(h) { prima = document.activeElement; $('dlg').innerHTML = '<di
 function chiudi() { $('dlg').hidden = true; $('dlg').innerHTML = ''; if (prima && document.contains(prima)) prima.focus(); else fuoco('#b-gira'); }
 function menu() {
   if ((D && !D.chiusa) || inGioco) return;
-  finestra('<h2>Come si gioca</h2><ul><li>A turno ogni squadra gira la ruota: esce uno dei sei temi.</li><li>Quando siete pronti parte la domanda: quattro risposte, ' + SECONDI + ' secondi.</li><li>Risposta giusta: avanti di una casella. Sbagliata o fuori tempo: si resta fermi.</li><li>Le domande diventano più difficili con il passare dei turni.</li><li>Vince chi arriva al traguardo. Se più squadre ci arrivano nello stesso turno, spareggio a eliminazione.</li><li>Da TV e tastiera: frecce e OK per scegliere, tasti 1-4 per rispondere.</li></ul><div class="go"><button class="btn" data-chiudi>Torna al gioco</button>' + (S ? '<button class="btn alt" id="b-esci">Abbandona e prepara una nuova partita</button>' : '') + '</div>');
+  finestra('<h2>Come si gioca</h2><ul><li>A turno ogni squadra gira la ruota: esce uno dei sei temi.</li><li>Quando siete pronti parte la domanda: quattro risposte, ' + SECONDI + ' secondi.</li><li>Risposta giusta: avanti di una casella. Sbagliata o fuori tempo: si resta fermi e si legge la soluzione con una curiosità.</li><li>Le domande diventano più difficili con il passare dei turni.</li><li>Vince chi arriva al traguardo. Se più squadre ci arrivano nello stesso turno, spareggio a eliminazione.</li><li>Da TV e tastiera: frecce e OK per scegliere, tasti 1-4 per rispondere.</li></ul><div class="go"><button class="btn" data-chiudi>Torna al gioco</button>' + (S ? '<button class="btn alt" id="b-esci">Abbandona e prepara una nuova partita</button>' : '') + '</div>');
 }
 function icona() { $('b-audio').innerHTML = '<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9Z"/>' + (mute ? '<path d="m17 9 5 6M22 9l-5 6"/>' : '<path d="M17 9q2.500 3 0 6M20 6.500q4 5.500 0 11"/>') + '</svg>'; $('b-audio').setAttribute('aria-label', mute ? 'Attiva audio' : 'Disattiva audio'); }
 let luce = null; function veglia() { if (navigator.wakeLock && !luce) navigator.wakeLock.request('screen').then(l => { luce = l; l.addEventListener('release', () => { luce = null; }); }).catch(() => {}); }
@@ -262,10 +266,10 @@ document.addEventListener('input', e => { const m = /^nome(\d)$/.exec(e.target.i
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b || b.disabled) return; audio(); const d = b.dataset, id = b.id;
   if (d.chiudi !== undefined) return chiudi();
-  if (d.n) { B.conta = +d.n; B.apri = -1; for (let i = 0; i < B.conta; i++) if (B.emoji.indexOf(B.emoji[i]) < i) B.emoji[i] = EMOJI.filter(x => B.emoji.indexOf(x) < 0)[0]; preparazione(); return fuoco('[data-n="' + d.n + '"]'); }
+  if (d.n) { B.conta = +d.n; B.apri = -1; for (let i = 0; i < B.conta; i++) if (B.emoji.indexOf(B.emoji[i]) < i) { B.emoji[i] = EMOJI.filter(x => B.emoji.indexOf(x) < 0)[0]; accordaNome(i); } preparazione(); return fuoco('[data-n="' + d.n + '"]'); }
   if (d.m) { B.meta = +d.m; preparazione(); tabellone(); return fuoco('[data-m="' + d.m + '"]'); }
   if (d.e) { B.apri = B.apri === +d.e ? -1 : +d.e; const k = d.e; preparazione(); return fuoco(B.apri < 0 ? '#emo' + k : '.pick button:not(:disabled)'); }
-  if (d.s) { const k = B.apri; B.emoji[k] = d.s; B.apri = -1; mem.set('squadre', B); preparazione(); return fuoco('#emo' + k); }
+  if (d.s) { const k = B.apri; B.emoji[k] = d.s; accordaNome(k); B.apri = -1; mem.set('squadre', B); preparazione(); return fuoco('#emo' + k); }
   if (d.r) return risposta(+d.r);
   const f = {
     'b-via': inizia, 'b-gira': giraRuota, 'b-pronti': () => domanda(d.t), 'b-avanti': () => dopo(!!d.ok), 'b-menu': menu,

@@ -99,11 +99,11 @@ button:focus-visible,input:focus-visible{outline:.28rem solid var(--ink);outline
 .ans button{background:#fff;border-radius:1.1rem;min-height:5.2rem;padding:.7rem 1rem;font-size:1.45rem;line-height:1.15;text-align:left;display:grid;grid-template-columns:2.7rem minmax(0,1fr);grid-gap:.8rem;align-items:center}
 .ans i{font:400 1.4rem/2.7rem "Lilita One","Arial Black",sans-serif;text-align:center;border-radius:50%;height:2.7rem;background:var(--ink);color:#fff}
 .ans .ok{background:var(--sun)}.ans .ok i{background:var(--ok)}
-.ans .no{background:#ffe1e4;text-decoration:line-through}.ans .no i{background:var(--red)}
+.ans .no{background:#ffe1e4}.ans .no span{text-decoration:line-through}.ans .no i{background:var(--red)}
 .ans .off{opacity:.55}
 .res{grid-column:1/-1;min-height:4.4rem;display:flex;align-items:center;justify-content:space-between;color:#fff}
-.res .big{font-size:2rem;margin-right:1rem}.res .btn{flex:none}
-@media(max-width:700px){.qu{grid-template-columns:minmax(0,1fr) 5rem;grid-gap:.9rem}.qu h2{font-size:1.65rem}.qu header p{font-size:1rem}.time svg{width:4rem;height:5.2rem}.time .big{font-size:1.8rem}.ans{grid-template-columns:minmax(0,1fr);grid-gap:.7rem}.ans button{font-size:1.15rem;min-height:3.9rem}.res .big{font-size:1.4rem}}
+.res .big{font-size:2rem;margin-right:1rem}.res .btn{flex:none}.res>div{margin-right:1.2rem}.nota{font-size:1.2rem;font-weight:600;margin-top:.4rem;max-width:62rem}.nota b{font-weight:900}
+@media(max-width:700px){.qu{grid-template-columns:minmax(0,1fr) 5rem;grid-gap:.9rem}.qu h2{font-size:1.65rem}.qu header p{font-size:1rem}.time svg{width:4rem;height:5.2rem}.time .big{font-size:1.8rem}.ans{grid-template-columns:minmax(0,1fr);grid-gap:.7rem}.ans button{font-size:1.15rem;min-height:3.9rem}.res .big{font-size:1.4rem}.res{display:grid;grid-gap:.9rem}.res>div{margin:0}.nota{font-size:1.05rem}}
 @media(max-height:480px){.qu h2{font-size:1.7rem}.ans button{min-height:3.6rem;font-size:1.2rem}.time svg{height:5rem}.qu{grid-gap:.6rem 1.2rem}.say h2{font-size:2.2rem}}
 .win{min-height:100%;display:grid;grid-gap:1rem;justify-items:center;align-content:center;text-align:center;position:relative}
 .win .cup{font-size:7rem;line-height:1.1}.win h2{font-size:3.6rem;overflow-wrap:anywhere;max-width:100%}
