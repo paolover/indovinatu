@@ -1,0 +1,37 @@
+name: Pubblica IndovinaTu
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  app:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Costruisci l'app per Google TV
+        run: bash tv/costruisci.sh "${{ github.run_number }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: IndovinaTu-apk
+          path: tv/out/IndovinaTu.apk
+      - name: Metti l'app accanto al sito
+        run: cp tv/out/IndovinaTu.apk web/IndovinaTu.apk
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: web
+  sito:
+    needs: app
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.p.outputs.page_url }}
+    steps:
+      - id: p
+        uses: actions/deploy-pages@v4
