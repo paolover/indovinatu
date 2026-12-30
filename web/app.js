@@ -267,9 +267,41 @@ function ruota() {
   for (let i = 0; i < SPICCHI; i++) { const p = pol(308, (i + 0.5) * st); g += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="6.5" fill="#ffd23f"/>'; }
   return '<svg viewBox="-330 -352 660 684" role="img" aria-label="' + tx('ruotaL') + '"><g id="giro">' + g + '</g><circle r="74" fill="#17304f"/><circle r="66" fill="#8ed4f2"/><image href="img/stella.webp" x="-62" y="-62" width="124" height="124"/><g id="ling"><path d="M-22-348h44L0-288Z" fill="#d3263a" stroke="#fff" stroke-width="5" stroke-linejoin="round"/></g></svg>';
 }
+/* Le faccine delle squadre rimbalzano intorno alla ruota (pavimento, pareti, ruota e tra loro) finché non esce il tema */
+function faccine() {
+  const st = $('stage'), svg = st.querySelector('.wh svg'), box = document.createElement('div'); box.className = 'faccine'; box.setAttribute('aria-hidden', 'true'); st.insertBefore(box, st.firstChild);
+  const vive = (S.tb ? S.tb.vivi : S.teams.map((t, i) => i)).map(i => S.teams[i]), w = st.clientWidth, h = st.clientHeight, b = svg.getBoundingClientRect(), k = Math.min(b.width / 660, b.height / 684);
+  const cx = b.left + b.width / 2, cy = b.top + b.height / 2 + 10 * k, cr = 320 * k, r = Math.max(24, Math.min(58, Math.min(w, h) * 0.062)), G = h * 2.1, palle = [];
+  const n = vive.length < 4 ? vive.length * 2 : 4;
+  for (let i = 0; i < n; i++) {
+    const t = vive[i % vive.length], e = document.createElement('i'); e.textContent = t.emoji; e.style.cssText = 'width:' + 2 * r + 'px;height:' + 2 * r + 'px;font-size:' + r * 1.25 + 'px;line-height:' + (2 * r - 6) + 'px;border-color:' + t.colore; box.appendChild(e);
+    let x, y, g = 0; do { x = r + Math.random() * (w - 2 * r); y = r + Math.random() * (h * 0.8 - r); } while (++g < 200 && (Math.hypot(x - cx, y - cy) < cr + r || palle.some(p => Math.hypot(p.x - x, p.y - y) < 2 * r)));
+    palle.push({ e, x, y, vx: (Math.random() < 0.5 ? -1 : 1) * w * (0.12 + Math.random() * 0.16), vy: -h * Math.random() * 0.5, a: 0, s: 0 });
+  }
+  let ferme = false, prima = performance.now(), fine = 0;
+  const posa = p => { const q = 1 - 0.32 * p.s; p.e.style.transform = 'translate3d(' + (p.x - r).toFixed(1) + 'px,' + (p.y - r + r * 0.32 * p.s).toFixed(1) + 'px,0) rotate(' + p.a.toFixed(1) + 'deg) scale(' + (2 - q).toFixed(3) + ',' + q.toFixed(3) + ')'; };
+  if (calm) { palle.forEach((p, i) => { p.x = w * (i + 0.5) / n; p.y = h - r - 6; posa(p); }); return () => {}; }
+  (function f(ora) {
+    if (!box.parentNode) return; const dt = Math.min(0.032, Math.max(0, (ora - prima) / 1000)) / 2; prima = ora;
+    for (let z = 0; z < 2; z++) {
+      palle.forEach(p => {
+        p.vy += G * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.s = Math.max(0, p.s - dt * 6);
+        if (p.x < r) { p.x = r; p.vx = Math.abs(p.vx); } if (p.x > w - r) { p.x = w - r; p.vx = -Math.abs(p.vx); } if (p.y < r) { p.y = r; p.vy = Math.abs(p.vy) * 0.5; }
+        const dx = p.x - cx, dy = p.y - cy, d = Math.hypot(dx, dy) || 1; // urto con la ruota, che trascina un po'
+        if (d < cr + r) { const nx = dx / d, ny = dy / d, v = p.vx * nx + p.vy * ny; p.x = cx + nx * (cr + r); p.y = cy + ny * (cr + r); if (v < 0) { p.vx -= (ferme ? 1.3 : 1.85) * v * nx; p.vy -= (ferme ? 1.3 : 1.85) * v * ny; if (!ferme) { const m = h * 0.55, u = p.vx * nx + p.vy * ny; if (u < m) { p.vx += (m - u) * nx; p.vy += (m - u) * ny; } p.vx -= ny * w * 0.08; p.vy += nx * w * 0.08; } p.s = Math.min(1, -v / h); } }
+        if (p.y > h - r) { p.y = h - r; p.s = Math.min(1, Math.abs(p.vy) / (h * 1.3)); if (ferme) { p.vy = Math.abs(p.vy) < h * 0.12 ? 0 : -p.vy * 0.5; p.vx *= 0.7; } else { p.vy = -Math.sqrt(2 * G * h * (0.3 + Math.random() * 0.45)); if (Math.abs(p.vx) < w * 0.1) p.vx = (Math.random() < 0.5 ? -1 : 1) * w * (0.12 + Math.random() * 0.16); } }
+        p.vx = Math.max(-w * 0.6, Math.min(w * 0.6, p.vx)); p.a += p.vx * dt / r * 57;
+      });
+      for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) { const a = palle[i], c = palle[j], dx = c.x - a.x, dy = c.y - a.y, d = Math.hypot(dx, dy) || 1; if (d < 2 * r) { const nx = dx / d, ny = dy / d, o = (2 * r - d) / 2, v = (c.vx - a.vx) * nx + (c.vy - a.vy) * ny; a.x -= nx * o; a.y -= ny * o; c.x += nx * o; c.y += ny * o; if (v < 0) { a.vx += v * nx; a.vy += v * ny; c.vx -= v * nx; c.vy -= v * ny; } } }
+    }
+    palle.forEach(posa); if (!ferme || ora < fine) requestAnimationFrame(f);
+  })(prima);
+  return () => { ferme = true; fine = performance.now() + 4000; };
+}
 async function giraRuota() {
   if (inGioco) return; inGioco = true; const t = S.teams[chi()], passo = 360 / SPICCHI;
-  palco('<div class="wh">' + ruota() + '<div class="say" id="say" aria-live="polite"><span class="chip" style="background:' + t.colore + '">' + t.emoji + ' ' + esc(t.nome) + '</span><h2>' + tx('giraN') + '</h2></div></div>');
+  palco('<div class="wh">' + ruota() + '<div class="say" id="say" aria-live="polite"><span class="chip" style="background:' + t.colore + '">' + t.emoji + ' ' + esc(t.nome) + '</span><h2 style="background:#fff;border-radius:1rem;padding:.6rem 1.2rem">' + tx('giraN') + '</h2></div></div>');
+  const calma = faccine();
   const k = rnd(SPICCHI), fine = 360 * (calm ? 2 : 6) - k * passo + (Math.random() - 0.5) * passo * 0.72, D = calm ? 2200 : 5600, g = $('giro'), l = $('ling');
   let ult = 0, colpo = 0;
   await wait(250);
@@ -278,7 +310,7 @@ async function giraRuota() {
     const n = Math.floor(a / passo + 0.5); if (n !== ult) { ult = n; colpo = now; schiocco(0.9); }
     l.setAttribute('transform', 'rotate(' + (-Math.max(0, 1 - (now - colpo) / 130) * 4).toFixed(2) + ')');
     if (u < 1) requestAnimationFrame(f); else { l.setAttribute('transform', ''); ok(); } })(t0); });
-  const T = TEMI[S.ruota[k]]; suoni.tema();
+  const T = TEMI[S.ruota[k]]; suoni.tema(); calma();
   $('say').innerHTML = '<span class="chip" style="background:' + t.colore + '">' + t.emoji + ' ' + esc(t.nome) + '</span><h2 style="color:' + T[1] + ';background:#fff;border-radius:1rem;padding:.6rem 1.2rem">' + nomeTema(T[0]) + '</h2><p>' + tx('avrete') + '</p><button class="btn" id="b-pronti" data-t="' + T[0] + '">' + tx('pronti') + '</button>';
   inGioco = false; fuoco('#b-pronti');
 }
