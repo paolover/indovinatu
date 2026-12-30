@@ -2,7 +2,7 @@
 
 Quiz a squadre con ruota dei temi. A ogni modifica GitHub pubblica il sito installabile e costruisce l'app per Google TV.
 
-- `web/`: il gioco (le domande sono in `web/domande.js`; dopo una modifica cambiate il numero di versione in `web/sw.js`)
+- `web/`: il gioco (domande in `web/domande.js`, traduzione inglese in `web/domande-en.js` nello stesso ordine; dopo una modifica cambiate il numero di versione in `web/sw.js`)
 - `tv/`: l'app Android per Google TV e telefoni, che contiene lo stesso gioco e funziona senza internet
 
 ## Primo avvio

@@ -5,7 +5,7 @@
 <title>IndovinaTu</title>
 <meta name="description" content="Il quiz a squadre con la ruota dei temi e il percorso da 30 caselle.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#8ed4f2">
+<meta name="theme-color" content="#3f5d26">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icone/icona-192.png">
 <link rel="apple-touch-icon" href="icone/icona-180.png">
@@ -14,8 +14,8 @@
 <meta name="apple-mobile-web-app-title" content="IndovinaTu">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800;900&display=swap">
 <style>
-/* Un gioco dell'oca all'aria aperta: cielo, colline, sassi numerati. CSS prudente per i browser delle smart TV. */
-:root{color-scheme:light;--sky:#8ed4f2;--ink:#17304f;--paper:#fff;--sun:#ffd23f;--red:#d3263a;--ok:#17834b;--soft:#e6f4fb;--line:#b9d9e8;--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
+/* Un gioco di percorso posato su un prato vero: erba, ghiaia, pietre smaltate. CSS prudente per i browser delle smart TV. */
+:root{color-scheme:light;--sky:#3f5d26;--ink:#17304f;--paper:#fff;--sun:#ffd23f;--red:#d3263a;--ok:#17834b;--soft:#e6f4fb;--line:#b9d9e8;--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0}
 html{font-size:16px}
@@ -42,16 +42,30 @@ button:focus-visible,input:focus-visible{outline:.28rem solid var(--ink);outline
 <style>
 #app{height:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(19rem,25rem)}
 #board{height:100%;overflow:hidden}
-#board svg{display:block;width:100%;height:100%}
+#board{position:relative;background:#2c2417}#board canvas,#board svg{position:absolute;top:0;left:0;width:100%;height:100%;display:block}
 #panel{background:var(--paper);display:flex;flex-direction:column;height:100%;overflow-y:auto;padding:calc(1rem + var(--st)) calc(1.1rem + env(safe-area-inset-right,0px)) calc(1.1rem + var(--sb)) 1.1rem}
-.top{display:flex;align-items:center;margin-bottom:.9rem}.top h1{font-size:2rem;margin-right:auto}
+.top{display:flex;align-items:center;margin-bottom:.9rem}.top h1{font-size:1.75rem;margin-right:auto}.top .sq{flex:none}
 @media(orientation:portrait){#app{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}#panel{height:auto;max-height:62vh;padding-top:.8rem}#board{padding-top:var(--st)}#app.setup{grid-template-rows:minmax(0,1fr) auto}#app.setup #panel{max-height:74vh}}
 </style>
+<style>
+#intro{position:fixed;top:0;left:0;right:0;bottom:0;z-index:20;background:#23331a url(img/erba.webp) center/70rem;display:grid;place-items:center;transition:opacity .45s;text-align:center;color:#fff}
+#intro.via{opacity:0;pointer-events:none}
+#intro>div{display:grid;justify-items:center;grid-gap:1.1rem;padding:2rem;width:100%;min-height:100%;align-content:center;background:radial-gradient(circle,rgba(12,22,6,.35),rgba(12,22,6,.86))}
+#intro img{width:13rem;height:13rem;max-height:38vh;object-fit:contain;filter:drop-shadow(.5rem .8rem .7rem rgba(0,0,0,.55))}
+#intro h1{font-size:4rem;text-shadow:0 .2rem .6rem rgba(0,0,0,.6)}
+#intro .btn{min-width:14rem;font-size:1.8rem}#intro .btn:disabled{font-size:1.1rem;opacity:.85}
+#intro .seg{width:18rem;margin:0}#intro .seg button{color:var(--ink)}#intro .seg button[aria-pressed=true]{background:var(--sun);color:var(--ink)}
+#intro .btn:focus-visible,#intro .seg button:focus-visible,.tv #intro :focus{outline-color:#fff}
+.lingua{background:rgba(255,255,255,.18);color:#fff;border-radius:2rem;padding:.3rem .9rem;min-height:2.2rem;font-size:1rem;margin-left:.6rem;border:2px solid rgba(255,255,255,.6)}
+.fretta{color:var(--sun);animation:batti .5s infinite}@keyframes batti{50%{transform:scale(1.18)}}
+@media(max-width:700px){.top h1{font-size:1.6rem}.sq{margin-left:.3rem}.lingua{font-size:.95rem;min-height:2.4rem}}
+</style>
+<div id="intro"><div><img src="img/stella.webp" alt=""><h1>IndovinaTu</h1><button class="btn" id="b-gioca" disabled>…</button><div class="seg"><button data-l="it" lang="it" aria-pressed="true">Italiano</button><button data-l="en" lang="en" aria-pressed="false">English</button></div></div></div>
 <div id="app" class="setup">
   <main id="board" aria-label="Tabellone di gioco"></main>
   <section id="panel">
     <div class="top"><h1>IndovinaTu</h1>
-      <button class="sq" id="b-audio" aria-label="Audio"></button><button class="sq" id="b-full" aria-label="Schermo intero"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button class="sq" id="b-menu" aria-label="Menu e regole"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+      <button class="sq" id="b-lingua">EN</button><button class="sq" id="b-audio" aria-label="Audio"></button><button class="sq" id="b-full" aria-label="Schermo intero"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button class="sq" id="b-menu" aria-label="Menu e regole"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
     </div>
     <div id="body"></div>
   </section>
@@ -119,6 +133,7 @@ button:focus-visible,input:focus-visible{outline:.28rem solid var(--ink);outline
 <div id="stage" hidden></div>
 <div id="dlg" role="dialog" aria-modal="true" hidden></div>
 <script src="domande.js"></script>
+<script src="domande-en.js"></script>
 <script src="app.js"></script>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});</script>
 </body>
