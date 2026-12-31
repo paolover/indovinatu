@@ -18,7 +18,7 @@ let L = 'it';
 const TESTI = {
   via: ['VIA', 'START'], gioca: ['Gioca', 'Play'], carico: ['Preparo il tabellone…', 'Setting up the board…'],
   quante: ['Quante squadre giocano?', 'How many teams are playing?'], nome: ['Nome e simbolo', 'Name and symbol'], traguardo: ['Traguardo', 'Finish'],
-  casella: ['Casella', 'Square'], completa: ['completa', 'full'], media: ['media', 'medium'], veloce: ['veloce', 'quick'],
+  casella: ['Casella', 'Square'], caselle: ['caselle', 'squares'], completa: ['completa', 'full'], media: ['media', 'medium'], veloce: ['veloce', 'quick'],
   inizia: ['Inizia la partita', 'Start the game'], riprendi: ['Riprendi la partita salvata', 'Resume the saved game'], installa: ["Installa l'app", 'Install the app'],
   squadra: ['Squadra', 'Team'], cambiaS: ['Cambia simbolo della squadra', 'Change the symbol of team'], nomeS: ['Nome della squadra', 'Name of team'], simbolo: ['Simbolo', 'Symbol'],
   spareggio: ['Spareggio', 'Tie-break'], turno: ['Turno', 'Round'], diff: ['difficoltà', 'level'], su5: ['su 5', 'of 5'], tocca: ['Tocca a', 'Your turn,'],
@@ -240,7 +240,7 @@ function preparazione() {
     '<p class="lab">' + tx('quante') + '</p><div class="seg">' + [2, 3, 4].map(k => '<button data-n="' + k + '" aria-pressed="' + (k === n) + '">' + k + '</button>').join('') + '</div>' +
     '<p class="lab">' + tx('nome') + '</p>' + [0, 1, 2, 3].slice(0, n).map(i => '<div class="row"><button class="emo" id="emo' + i + '" data-e="' + i + '" style="border-color:' + COLORI[i] + '" aria-label="' + tx('cambiaS') + ' ' + (i + 1) + '" aria-expanded="' + (B.apri === i) + '">' + B.emoji[i] + '</button><input id="nome' + i + '" maxlength="16" autocomplete="off" aria-label="' + tx('nomeS') + ' ' + (i + 1) + '" placeholder="' + tx('squadra') + ' ' + (i + 1) + '" value="' + esc(B.nomi[i]) + '"' + (TV && TV.isTv() ? ' readonly' : '') + '>' +
       (B.apri === i ? '<div class="pick">' + EMOJI.map(e => '<button data-s="' + e + '" aria-label="' + tx('simbolo') + ' ' + e + '"' + (B.emoji.slice(0, n).some((x, j) => x === e && j !== i) ? ' disabled' : '') + '>' + e + '</button>').join('') + '</div>' : '') + '</div>').join('') +
-    '<p class="lab" style="margin-top:1rem">' + tx('traguardo') + '</p><div class="seg">' + [[30, tx('completa')], [20, tx('media')], [10, tx('veloce')]].map(m => '<button data-m="' + m[0] + '" aria-pressed="' + (m[0] === B.meta) + '">' + tx('casella') + ' ' + m[0] + '<small>' + m[1] + '</small></button>').join('') + '</div>' +
+    '<p class="lab" style="margin-top:1rem">' + tx('traguardo') + '</p><div class="seg">' + [[30, tx('completa')], [20, tx('media')], [10, tx('veloce')]].map(m => '<button data-m="' + m[0] + '" aria-pressed="' + (m[0] === B.meta) + '">' + m[0] + ' ' + tx('caselle') + '<small>' + m[1] + '</small></button>').join('') + '</div>' +
     '<div class="go"><button class="btn" id="b-via">' + tx('inizia') + '</button><button class="btn alt" id="b-installa"' + (installa ? '' : ' hidden') + '>' + tx('installa') + '</button></div>';
 }
 function pannello(testo, bottone) {
